@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>MLBB Watch Party</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#06111f;--panel:#0d2136;--line:#21486a;--cyan:#35d9f2;--gold:#f2c14e;--text:#eefaff;--muted:#9ab9ca}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Barlow,Arial,sans-serif}
+h1,h2,.brand,.stage{font-family:'Barlow Condensed',Barlow,Arial,sans-serif}
+nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:12px 24px;border-bottom:1px solid var(--line)}
+.brand{font-size:23px;margin-right:auto}
+nav a{color:var(--muted);text-decoration:none;padding:6px 12px;border-radius:6px}
+nav a.on{background:var(--panel);color:var(--cyan)}
+main{max-width:1400px;margin:auto;padding:24px}
+h1{font-size:clamp(38px,6vw,68px);line-height:1.05;margin:0 0 12px}h2{font-size:22px;margin:0 0 8px}
+p{color:var(--muted);max-width:65ch}
+button,.btn{font:600 15px Barlow,Arial,sans-serif;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 16px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--cyan);border-color:var(--cyan);color:#04202b}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:14px 0}
+input{width:100%;font:inherit;background:#061522;border:1px solid var(--line);color:var(--text);padding:9px 10px;border-radius:6px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+label{display:block;margin:8px 0 0;font-size:13px;color:var(--muted)}
+.admin{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:start}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.monitor{position:sticky;top:16px}
+.frame{width:100%;aspect-ratio:16/9;overflow:hidden;position:relative;background:#000;border:1px solid var(--line)}
+.stage{width:1920px;height:1080px;position:absolute;top:0;left:0;transform-origin:0 0;display:grid;grid-template-rows:112px 1fr 96px;background:radial-gradient(ellipse,#12314c,#050d17)}
+.top,.bottom{display:flex;align-items:center;background:linear-gradient(90deg,#071321,#134263,#071321)}
+.top{flex-direction:column;justify-content:center;border-bottom:3px solid var(--cyan)}
+.sub{font-size:22px;color:var(--gold);line-height:1.2}.title{font-size:52px;font-weight:800;line-height:1.1}
+.bottom{justify-content:space-between;padding:0 42px;font-size:22px;border-top:3px solid var(--cyan)}.bottom strong{font-size:36px}
+.grid{display:grid;grid-template-columns:300px 1fr 300px;grid-template-rows:repeat(3,minmax(0,1fr));gap:12px;padding:12px;min-height:0}
+.slot{position:relative;overflow:hidden;border:2px solid #0e9fbd;border-radius:8px;background:#0a1d30}
+.s0,.s1,.s2{grid-column:1}.s3,.s4,.s5{grid-column:3}.s0,.s3{grid-row:1}.s1,.s4{grid-row:2}.s2,.s5{grid-row:3}.s6{grid-column:2;grid-row:1/4;border:3px solid var(--cyan);background:#02070d}
+.slot iframe{width:100%;height:100%;border:0;display:block}
+.empty{height:100%;display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--muted);text-align:center}
+.name{position:absolute;bottom:0;left:0;right:0;padding:6px 12px;background:#062337e6;font-size:24px;pointer-events:none}
+.frame:fullscreen{border:0;aspect-ratio:auto}
+@media(max-width:900px){.admin{grid-template-columns:1fr}.monitor{position:static;order:-1}}
+</style>
+</head>
+<body>
+<nav id="nav"><span class="brand">MLBB Watch Party</span><a href="#home">Home</a><a href="#preview">Preview</a><a href="#admin">Control room</a><a href="#join">Join as streamer</a></nav>
+
+<main id="home">
+ <h1>Run your co-stream watch party</h1>
+ <p>One main match, six co-streamers, one 1920×1080 broadcast layout. Set up the show in the Control room, publish it, then watch it in Preview.</p>
+ <div class="row"><a class="btn main" href="#preview">Open preview</a><a class="btn" href="#admin">Open control room</a><a class="btn" href="#join">Join as streamer</a></div>
+</main>
+
+<main id="admin" class="admin" hidden>
+ <div id="fields"></div>
+ <div class="monitor">
+  <h2>Draft layout</h2>
+  <div class="frame" id="draftFrame"></div>
+  <div class="row"><button class="main" id="publish">Publish</button><a class="btn" href="#preview">Open preview</a><button id="reset">Reset all</button></div>
+  <p id="status" role="status">Changes stay in this draft until you publish. Video feeds load only in Preview.</p>
+ </div>
+</main>
+
+<main id="preview" hidden>
+ <h2>Published broadcast</h2>
+ <div class="frame" id="previewFrame"></div>
+ <div class="row"><button class="main" id="full">Watch full screen</button></div>
+ <p>This shows what you last published. Press Esc to leave full screen.</p>
+</main>
+
+<main id="join" hidden>
+ <h2 id="joinTitle">Join as co-streamer</h2>
+ <div style="max-width:640px"><div class="frame"><video id="self" autoplay muted playsinline style="width:100%;height:100%;object-fit:cover"></video></div>
+ <label for="seat">Your seat number (change it if you picked the wrong one, then join again)</label><select id="seat" class="btn"><option value="1">Streamer 1</option><option value="2">Streamer 2</option><option value="3">Streamer 3</option><option value="4">Streamer 4</option><option value="5">Streamer 5</option><option value="6">Streamer 6</option></select>
+ <div class="row"><button id="cam">Open camera</button><button class="main" id="go" disabled>Join watch party</button><button id="leave" disabled>Leave</button></div>
+ <p id="joinMsg" role="status">Your camera and microphone will be shared with the watch party. Keep this page open while you are live.</p></div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const KEY="mlbbWatchParty", $=id=>document.getElementById(id);
+
+function read(key){try{return JSON.parse(localStorage.getItem(key))}catch{return null}}
+function write(key,v){try{localStorage.setItem(key,JSON.stringify(v));return true}catch{return false}}
+function blank(){return{eventTitle:"2026 MLBB WATCH PARTY",subtitle:"Live co-streaming event",bannerText:"CO-STREAMER WATCH PARTY",mainUrl:"",guests:Array.from({length:6},(_,i)=>({name:"STREAMER 0"+(i+1),url:""}))}}
+// Settings saved by the old dashboard are picked up automatically.
+let live=read(KEY)||blank();
+let draft=read(KEY+"Draft")||structuredClone(live);
+
+// One room code per site owner, used to build the guest join links.
+const ROOM="bb47a51b91"; // shared by everyone who opens this site
+draft.room=live.room=ROOM;
+write(KEY,live);write(KEY+"Draft",draft);
+[live,draft].forEach(d=>d.guests.forEach((g,i)=>g.cam||=i+1));
+write(KEY,live);write(KEY+"Draft",draft);
+const peerId=(room,n)=>`mlbbwp-${room}-${n}`;
+
+let guest,camStream,viewer,timer;
+const say=t=>$("joinMsg").textContent=t;
+function leave(){guest?.destroy();guest=null;$("go").disabled=!camStream;$("leave").disabled=!camStream}
+function stopJoin(){camStream?.getTracks().forEach(t=>t.stop());camStream=null;$("self").srcObject=null;$("cam").disabled=false;leave()}
+$("cam").onclick=async()=>{
+ $("cam").disabled=true;
+ try{camStream=await navigator.mediaDevices.getUserMedia({video:{width:640,height:360},audio:true})}
+ catch{say("Camera blocked or not found. Allow camera and microphone, then try again.");$("cam").disabled=false;return}
+ $("self").srcObject=camStream;$("go").disabled=$("leave").disabled=false;
+ say("Camera is on. Check your picture, then click Join watch party.");
+};
+$("go").onclick=()=>{
+ if(!window.Peer){say("Could not load the connection service. Check your internet and reload.");return}
+ $("go").disabled=true;say("Joining…");
+ guest=new Peer(peerId(ROOM,$("seat").value));
+ guest.on("open",()=>say("You have joined. Keep this page open."));
+ guest.on("connection",c=>c.on("open",()=>guest.call(c.peer,camStream)));
+ guest.on("error",e=>{leave();say(e.type==="unavailable-id"?"That seat is taken. Choose another and join again.":"Connection problem. Try joining again.")});
+};
+$("leave").onclick=()=>{stopJoin();say("You left. Your camera is off.")};
+$("seat").onchange=()=>{leave();say("Seat changed. Click Join watch party.")};
+
+function stopViewer(){clearInterval(timer);viewer?.destroy();viewer=null}
+function startViewer(){
+ if(viewer||!window.Peer)return;
+ const calls={},tries={};
+ viewer=new Peer();
+ const dial=()=>live.guests.forEach((g,i)=>{if(g.url||calls[i]||!viewer.open)return;tries[i]?.close();tries[i]=viewer.connect(peerId(live.room,g.cam))});
+ viewer.on("open",dial);timer=setInterval(dial,5000);
+ viewer.on("call",c=>{
+  const i=live.guests.findIndex((g,n)=>c.peer===peerId(live.room,g.cam));
+  if(i<0||calls[i])return;
+  calls[i]=c;c.answer();
+  const box=$("previewFrame").querySelector(".s"+i).firstChild;
+  c.on("stream",st=>{const v=el("video");v.autoplay=v.muted=v.playsInline=true;v.srcObject=st;v.style.cssText="width:100%;height:100%;object-fit:cover;cursor:pointer";v.title="Click to mute or unmute";v.onclick=()=>v.muted=!v.muted;box.replaceChildren(v)});
+  c.on("iceStateChanged",state=>{if(["disconnected","failed","closed"].includes(state)){c.close();delete calls[i];box.replaceChildren(el("div","empty","Waiting for guest"))}});
+ });
+}
+
+function safeUrl(s){try{const u=new URL(s.trim());return /^https?:$/.test(u.protocol)?u.href:""}catch{return ""}}
+function embedUrl(raw){
+ const clean=safeUrl(raw);if(!clean)return "";
+ const u=new URL(clean),host=u.hostname.replace(/^(www|m)\./,""),p=u.pathname.split("/").filter(Boolean);
+ let id="";
+ if(host==="youtu.be")id=p[0];
+ else if(host==="youtube.com"||host==="youtube-nocookie.com")id=p[0]==="watch"?u.searchParams.get("v"):["live","shorts","embed"].includes(p[0])?p[1]:"";
+ if(p[0]==="channel"&&/^UC[\w-]{22}$/.test(p[1]||""))return "https://www.youtube.com/embed/live_stream?channel="+p[1]+"&autoplay=1&mute=1";
+ if(host==="youtube.com"&&!id)return ""; // e.g. @name/live pages cannot be embedded
+ return /^[\w-]{6,}$/.test(id||"")?"https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&mute=1&playsinline=1":clean;
+}
+
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+// Only slots that changed are rebuilt, so publishing a name or title does not reload other feeds.
+function render(frame,data,withVideo){
+ if(!frame.firstChild){
+  frame.innerHTML='<div class="stage"><header class="top"><div class="sub"></div><div class="title"></div></header><div class="grid"></div><footer class="bottom"><span>MLBB ESPORTS</span><strong></strong><span>LIVE</span></footer></div>';
+  for(let i=0;i<7;i++){const s=el("div","slot s"+i);s.append(el("div"));if(i<6)s.append(el("div","name"));s.firstChild.style.height="100%";frame.querySelector(".grid").append(s)}
+ }
+ const q=s=>frame.querySelector(s);
+ q(".sub").textContent=data.subtitle;q(".title").textContent=data.eventTitle;q("strong").textContent=data.bannerText;
+ for(let i=0;i<7;i++){
+  const slot=q(".s"+i),g=data.guests[i],url=embedUrl(i<6?g.url:data.mainUrl);
+  if(g)slot.lastChild.textContent=g.name||"CO-STREAMER";
+  const sig=withVideo+"|"+url;
+  if(slot.dataset.sig===sig)continue;
+  slot.dataset.sig=sig;
+  let node;
+  if(url&&withVideo){node=el("iframe");node.title=g?"Guest feed "+(i+1):"Main match";node.allow=g?"camera; microphone; autoplay; fullscreen":"autoplay; fullscreen; picture-in-picture";node.referrerPolicy="strict-origin-when-cross-origin";node.src=url}
+  else node=el("div","empty",url?"Feed ready":g?"Waiting for guest":"Main match");
+  slot.firstChild.replaceChildren(node);
+ }
+}
+
+function fit(){
+ document.querySelectorAll(".frame").forEach(f=>{if(f.firstChild&&f.clientWidth){const k=Math.min(f.clientWidth/1920,f.clientHeight/1080);f.firstChild.style.transform=`translate(${(f.clientWidth-1920*k)/2}px,${(f.clientHeight-1080*k)/2}px) scale(${k})`}});
+}
+
+function field(box,label,obj,key,hint){
+ const l=el("label","",label),i=el("input");
+ i.value=obj[key]||"";i.placeholder=hint||"";l.append(i);box.append(l);
+ i.oninput=()=>{obj[key]=i.value;write(KEY+"Draft",draft);render($("draftFrame"),draft,false);$("status").textContent="Draft has unpublished changes."};
+}
+function buildFields(){
+ $("fields").replaceChildren();
+ const box=title=>{const b=el("section","box");b.append(el("h2","",title));$("fields").append(b);return b};
+ const e=box("Event branding");field(e,"Event title",draft,"eventTitle");field(e,"Subtitle",draft,"subtitle");field(e,"Bottom banner",draft,"bannerText");
+ field(box("Main broadcast"),"YouTube live or video link",draft,"mainUrl","https://");
+ draft.guests.forEach((g,i)=>{const b=box(`Co-streamer ${i+1} (${i<3?"left":"right"})`);field(b,"Name",g,"name");const copy=el("button","","Copy webcam join link");copy.style.marginTop="10px";
+  copy.onclick=async()=>{const link=location.href.split("#")[0]+`#join-${draft.room}-${g.cam}`;try{await navigator.clipboard.writeText(link);copy.textContent="Copied"}catch{prompt("Copy this link",link)}};b.append(copy);
+  const move=el("select","btn");move.setAttribute("aria-label","Move this co-streamer");move.style.margin="10px 0 0 8px";
+  move.add(new Option("Move to…",""));draft.guests.forEach((_,j)=>{if(j!==i)move.add(new Option(`Position ${j+1} (${j<3?"left":"right"})`,j))});
+  move.onchange=()=>{const j=+move.value,a=draft.guests;[a[i],a[j]]=[a[j],a[i]];write(KEY+"Draft",draft);buildFields();render($("draftFrame"),draft,false);$("status").textContent="Moved. Click Publish to apply."};b.append(move);field(b,"YouTube live link (leave empty to use webcam)",g,"url","https://")});
+}
+
+function route(){
+ const page=location.hash.startsWith("#join")?"join":["admin","preview"].includes(location.hash.slice(1))?location.hash.slice(1):"home";
+ ["home","admin","preview","join"].forEach(id=>$(id).hidden=id!==page);
+ if(page==="join"){$("joinTitle").textContent="Join as co-streamer";$("seat").value=location.hash.split("-")[2]||"1"}else stopJoin();
+ if(page!=="preview")stopViewer();
+ document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.hash==="#"+page));
+ // Remove hidden video players so their audio and connections stop.
+ if(page!=="preview")$("previewFrame").replaceChildren();
+ if(page==="admin")render($("draftFrame"),draft,false);
+ if(page==="preview"){render($("previewFrame"),live,true);startViewer()}
+ fit();
+}
+
+$("publish").onclick=()=>{live=structuredClone(draft);$("status").textContent=write(KEY,live)?"Published. Open Preview to watch it.":"Could not save. Check that this browser allows site storage."};
+$("reset").onclick=()=>{if(!confirm("Reset the draft to defaults? The published show stays until you publish."))return;draft={...blank(),room:live.room};draft.guests.forEach((g,i)=>g.cam=i+1);write(KEY+"Draft",draft);buildFields();render($("draftFrame"),draft,false);$("status").textContent="Draft reset."};
+
+addEventListener("storage",e=>{if(e.key===KEY){const old=live.guests.map(g=>g.cam).join();live=read(KEY)||blank();if(location.hash==="#preview"){if(old!==live.guests.map(g=>g.cam).join()){stopViewer();$("previewFrame").replaceChildren()}render($("previewFrame"),live,true);startViewer();fit()}}});
+addEventListener("hashchange",route);
+addEventListener("resize",fit);
+$("full").onclick=()=>$("previewFrame").requestFullscreen?.();
+addEventListener("fullscreenchange",fit);
+buildFields();route();
+</script>
+</body>
+</html>
