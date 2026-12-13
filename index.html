@@ -124,7 +124,7 @@ const say=t=>$("joinMsg").textContent=t;
 // ICE servers: ExpressTURN plus STUN.
 // IMPORTANT: insert freshly refreshed ExpressTURN credentials below.
 // Do not publish real credentials in a public HTML file.
-const TURN_USERNAME = "free.expressturn.com:3478";
+const TURN_USERNAME = "000000002112378152";
 const TURN_CREDENTIAL = "Xsi57Hzordn/0XnvHceIdNtp2WA=";
 
 const ICE = {
@@ -132,13 +132,13 @@ const ICE = {
     { urls: "stun:stun.expressturn.com:3478" },
     {
       urls: "turn:free.expressturn.com:3478?transport=udp",
-      username: 000000002112378152,
-      credential: Xsi57Hzordn/0XnvHceIdNtp2WA=
+      username: TURN_USERNAME,
+      credential: TURN_CREDENTIAL
     },
     {
       urls: "turn:free.expressturn.com:3478?transport=tcp",
-      username: 000000002112378152,
-      credential: Xsi57Hzordn/0XnvHceIdNtp2WA=
+      username: TURN_USERNAME,
+      credential: TURN_CREDENTIAL
     }
   ],
   iceTransportPolicy: "all"
